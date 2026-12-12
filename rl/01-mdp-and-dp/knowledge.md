@@ -22,7 +22,7 @@
 | 策略下的期望奖励向量 | $r_\pi$ | $\mathcal{R}^\pi$ |
 | 策略下的转移矩阵 | $P_\pi$ | $\mathcal{P}^\pi$ |
 
-把奖励写成条件分布 $p(r \mid s, a)$ 是为了强调奖励可以是随机的；多数情况下只用到它的期望 $\sum_r p(r \mid s, a)\, r$。奖励"依赖 $(s, a)$"和"依赖 $(s, a, s')$"两种设定可以互相转化：把后者按 $p(s' \mid s, a)$ 加权求和就得到前者。
+把奖励写成条件分布 $p(r \mid s, a)$ 是为了强调奖励可以是随机的；多数情况下只用到它的期望 $\sum_r p(r \mid s, a) r$。奖励"依赖 $(s, a)$"和"依赖 $(s, a, s')$"两种设定可以互相转化：把后者按 $p(s' \mid s, a)$ 加权求和就得到前者。
 
 ---
 
@@ -45,8 +45,8 @@ $$
 | **状态** $s \in \mathcal{S}$ | 智能体相对环境的状况 | 状态空间 $\mathcal{S}$ 是所有状态的集合。grid world 里一个格子就是一个状态 |
 | **动作** $a \in \mathcal{A}(s)$ | 在状态 $s$ 可以采取的行为 | 动作空间可以依赖状态 |
 | **状态转移** $p(s' \mid s, a)$ | 在 $s$ 做 $a$ 后到达 $s'$ 的概率 | 确定性转移是特例（概率为 0 或 1）。可以写成表格，也可以写成条件概率 |
-| **策略** $\pi(a \mid s)$ | 状态到动作分布的映射 | $\sum_a \pi(a \mid s) = 1$。确定性策略 $\pi(a \mid s) \in \{0, 1\}$ 是特例。可以用表格存：行是状态，列是动作 |
-| **奖励** $r$，$p(r \mid s, a)$ | 做动作后得到的实数 | 正数鼓励、负数惩罚，但哪个是"正"是人定的。奖励是人和智能体沟通目标的唯一渠道 |
+| **策略** $\pi(a \mid s)$ | 状态到动作分布的映射 | $\sum_a \pi(a \mid s) = 1$。确定性策略 $\pi(a \mid s) \in \lbrace 0, 1\rbrace$ 是特例。可以用表格存：行是状态，列是动作 |
+| **奖励** $r$， $p(r \mid s, a)$ | 做动作后得到的实数 | 正数鼓励、负数惩罚，但哪个是"正"是人定的。奖励是人和智能体沟通目标的唯一渠道 |
 | **回报** $G_t$ | 从 $t$ 开始的折扣累积奖励 | 见 1.3 |
 | **回合** (episode) | 到达终止状态为止的一段轨迹 | 有终止状态的任务叫 episodic，没有的叫 continuing。把终止状态处理成**吸收态**（进入后停在原地、奖励为 0），episodic 任务就统一成了 continuing 任务，后面所有公式不必分两种情况写 |
 
@@ -69,7 +69,7 @@ $$
 1. **让无穷级数收敛**：奖励有界 $|r| \le r_{\max}$ 时 $|G_t| \le r_{\max} / (1 - \gamma)$
 2. **表达对未来的不确定**：越远的奖励越不可靠
 3. **编码时间偏好**：早到手的奖励更值钱
-4. **调节目光长短**：$\gamma \to 1$ 远视，$\gamma \to 0$ 短视。第 3.5 节会看到，$\gamma$ 直接改变最优策略
+4. **调节目光长短**： $\gamma \to 1$ 远视， $\gamma \to 0$ 短视。第 3.5 节会看到， $\gamma$ 直接改变最优策略
 
 ### 1.4 MDP 的形式定义
 
@@ -77,7 +77,7 @@ $$
 
 - **集合**：状态空间 $\mathcal{S}$，动作空间 $\mathcal{A}(s)$，奖励集合 $\mathcal{R}(s, a)$
 - **概率分布**：转移概率 $p(s' \mid s, a)$，奖励分布 $p(r \mid s, a)$。这两者合称**环境模型** (model / dynamics)
-- **策略**：$\pi(a \mid s)$
+- **策略**： $\pi(a \mid s)$
 
 加上折扣因子 $\gamma$，常写成五元组 $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$。
 
@@ -97,7 +97,7 @@ $$
 | Markov 奖励过程 MRP | $(\mathcal{S}, P, R, \gamma)$ | 没有决策，但有奖励，可以算价值 |
 | MDP | $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$ | 有决策 |
 
-**策略固定后，MDP 退化为 MRP**：$P_\pi(s' \mid s) = \sum_a \pi(a \mid s)\, p(s' \mid s, a)$。这一点很重要，它意味着"评估一个给定策略"是一个纯线性代数问题。
+**策略固定后，MDP 退化为 MRP**： $P_\pi(s' \mid s) = \sum_a \pi(a \mid s) p(s' \mid s, a)$。这一点很重要，它意味着"评估一个给定策略"是一个纯线性代数问题。
 
 ### 1.5 术语表
 
@@ -126,7 +126,7 @@ $$
 
 要比较两个策略的好坏，看单条轨迹的回报不够，因为策略和环境都可能是随机的。于是把回报取期望：**价值 = 回报的期望**。
 
-一个关键观察先于一切公式：回报可以**互相引用**地算出来。设在一个确定性的 grid world 里按某确定性策略走，从 $s_i$ 出发的回报为 $v_i$，则 $v_1 = r_1 + \gamma v_2$，$v_2 = r_2 + \gamma v_3$，…… 每个状态的回报都由"这一步的奖励"加"下一个状态的回报"构成。这是一组线性方程，写成 $v = r + \gamma P v$ 就能解。用别的状态的价值来算这个状态的价值，这个思想叫 **bootstrapping**，Bellman 方程就是它的一般形式。
+一个关键观察先于一切公式：回报可以**互相引用**地算出来。设在一个确定性的 grid world 里按某确定性策略走，从 $s_i$ 出发的回报为 $v_i$，则 $v_1 = r_1 + \gamma v_2$， $v_2 = r_2 + \gamma v_3$，…… 每个状态的回报都由"这一步的奖励"加"下一个状态的回报"构成。这是一组线性方程，写成 $v = r + \gamma P v$ 就能解。用别的状态的价值来算这个状态的价值，这个思想叫 **bootstrapping**，Bellman 方程就是它的一般形式。
 
 ### 2.2 状态价值的定义
 
@@ -143,32 +143,32 @@ $$
 从 $G_t = R_{t+1} + \gamma G_{t+1}$ 两边取条件期望：
 
 $$
-v_\pi(s) = \mathbb{E}[R_{t+1} \mid S_t = s] + \gamma\, \mathbb{E}[G_{t+1} \mid S_t = s]
+v_\pi(s) = \mathbb{E}[R_{t+1} \mid S_t = s] + \gamma \mathbb{E}[G_{t+1} \mid S_t = s]
 $$
 
 第一项，即时奖励的期望，按"先选动作、再出奖励"展开：
 
 $$
-\mathbb{E}[R_{t+1} \mid S_t = s] = \sum_a \pi(a \mid s) \sum_r p(r \mid s, a)\, r
+\mathbb{E}[R_{t+1} \mid S_t = s] = \sum_a \pi(a \mid s) \sum_r p(r \mid s, a) r
 $$
 
 第二项，未来回报的期望。先对下一状态分解，再用马尔可夫性 $\mathbb{E}[G_{t+1} \mid S_t = s, S_{t+1} = s'] = \mathbb{E}[G_{t+1} \mid S_{t+1} = s'] = v_\pi(s')$：
 
 $$
-\mathbb{E}[G_{t+1} \mid S_t = s] = \sum_{s'} v_\pi(s')\, p(s' \mid s) = \sum_{s'} v_\pi(s') \sum_a p(s' \mid s, a)\, \pi(a \mid s)
+\mathbb{E}[G_{t+1} \mid S_t = s] = \sum_{s'} v_\pi(s') p(s' \mid s) = \sum_{s'} v_\pi(s') \sum_a p(s' \mid s, a) \pi(a \mid s)
 $$
 
 合起来就是 **Bellman 方程**（逐状态形式）：
 
 $$
-\boxed{\, v_\pi(s) = \sum_a \pi(a \mid s) \Big[ \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v_\pi(s') \Big], \quad \forall s \in \mathcal{S} \,}
+\boxed{ v_\pi(s) = \sum_a \pi(a \mid s) \Big[ \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v_\pi(s') \Big], \quad \forall s \in \mathcal{S} }
 $$
 
 读法：**当前价值 = 即时奖励的期望 + 折扣后的下一状态价值的期望**。
 
 三个要点：
 - 这不是一个方程，是 $|\mathcal{S}|$ 个方程，每个状态一个，互相耦合
-- 方程里的未知量是 $v_\pi(s)$ 和 $v_\pi(s')$；$\pi$、$p(r \mid s, a)$、$p(s' \mid s, a)$ 是已知的
+- 方程里的未知量是 $v_\pi(s)$ 和 $v_\pi(s')$； $\pi$、 $p(r \mid s, a)$、 $p(s' \mid s, a)$ 是已知的
 - 它描述的是 $v_\pi$ 必须满足的**性质**，不是算法。算法是下面的闭式解和迭代解
 
 ### 2.4 矩阵形式与两种解法
@@ -176,14 +176,14 @@ $$
 定义
 
 $$
-r_\pi(s) = \sum_a \pi(a \mid s) \sum_r p(r \mid s, a)\, r, \qquad
-[P_\pi]_{s s'} = \sum_a \pi(a \mid s)\, p(s' \mid s, a)
+r_\pi(s) = \sum_a \pi(a \mid s) \sum_r p(r \mid s, a) r, \qquad
+[P_\pi]_{s s'} = \sum_a \pi(a \mid s) p(s' \mid s, a)
 $$
 
 Bellman 方程写成
 
 $$
-\boxed{\, v_\pi = r_\pi + \gamma P_\pi v_\pi \,}
+\boxed{ v_\pi = r_\pi + \gamma P_\pi v_\pi }
 $$
 
 $P_\pi$ 是随机矩阵（每行和为 1，元素非负），正是 1.4 节说的"策略固定后 MDP 退化为 MRP"。
@@ -196,7 +196,7 @@ $$
 
 性质：
 - $I - \gamma P_\pi$ 一定可逆：随机矩阵的特征值模长 $\le 1$，所以 $I - \gamma P_\pi$ 的特征值 $1 - \gamma\lambda$ 不可能为零
-- $(I - \gamma P_\pi)^{-1} = I + \gamma P_\pi + \gamma^2 P_\pi^2 + \cdots \ge I$（逐元素），所以 $r_\pi \ge 0 \Rightarrow v_\pi \ge 0$；$r_1 \ge r_2 \Rightarrow v_1 \ge v_2$。这个级数展开本身就是"价值 = 各步奖励的折扣和"的矩阵版
+- $(I - \gamma P_\pi)^{-1} = I + \gamma P_\pi + \gamma^2 P_\pi^2 + \cdots \ge I$（逐元素），所以 $r_\pi \ge 0 \Rightarrow v_\pi \ge 0$； $r_1 \ge r_2 \Rightarrow v_1 \ge v_2$。这个级数展开本身就是"价值 = 各步奖励的折扣和"的矩阵版
 - 代价 $O(|\mathcal{S}|^3)$，状态一多就用不了
 
 **迭代解**：
@@ -205,7 +205,7 @@ $$
 v_{k+1} = r_\pi + \gamma P_\pi v_k, \qquad k = 0, 1, 2, \ldots
 $$
 
-从任意初值 $v_0$ 出发都收敛到 $v_\pi$。证明：令误差 $\delta_k = v_k - v_\pi$，两式相减得 $\delta_{k+1} = \gamma P_\pi \delta_k$；$P_\pi$ 每行和为 1，所以 $\|P_\pi \delta\|_\infty \le \|\delta\|_\infty$，于是 $\|\delta_{k+1}\|_\infty \le \gamma \|\delta_k\|_\infty$，几何速率收敛到零。
+从任意初值 $v_0$ 出发都收敛到 $v_\pi$。证明：令误差 $\delta_k = v_k - v_\pi$，两式相减得 $\delta_{k+1} = \gamma P_\pi \delta_k$； $P_\pi$ 每行和为 1，所以 $\Vert P_\pi \delta\Vert_\infty \le \Vert \delta\Vert_\infty$，于是 $\Vert \delta_{k+1}\Vert_\infty \le \gamma \Vert \delta_k\Vert_\infty$，几何速率收敛到零。
 
 这就是**策略评估** (policy evaluation)，也是第 4 节策略迭代的内循环。
 
@@ -220,24 +220,25 @@ $$
 $v$ 和 $q$ 互相表达：
 
 $$
-v_\pi(s) = \sum_a \pi(a \mid s)\, q_\pi(s, a)
+v_\pi(s) = \sum_a \pi(a \mid s) q_\pi(s, a)
 \qquad\qquad
-q_\pi(s, a) = \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v_\pi(s')
+q_\pi(s, a) = \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v_\pi(s')
 $$
 
 - 左式：状态价值是动作价值按策略加权的平均
 - 右式：动作价值 = 即时奖励 + 折扣的下一状态价值。**不含 $\pi$**，因为动作已经选定了，策略只在下一步才起作用
-- 右式代入左式就是 Bellman 方程；左式代入右式得到关于 $q$ 的 Bellman 方程：
-
-  $$
-  q_\pi(s, a) = \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a) \sum_{a'} \pi(a' \mid s')\, q_\pi(s', a')
-  $$
-
+- 右式代入左式就是 Bellman 方程；左式代入右式得到关于 $q$ 的 Bellman 方程（见下）
 - 为什么后面无模型方法大多估 $q$ 而不是 $v$：有了 $q$ 可以直接选动作（取 $\arg\max_a$）；有了 $v$ 还要靠模型做一步前瞻才能比较动作，而无模型的场合恰恰没有模型
+
+关于 $q$ 的 Bellman 方程：
+
+$$
+q_\pi(s, a) = \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) \sum_{a'} \pi(a' \mid s') q_\pi(s', a')
+$$
 
 ### 2.6 Backup diagram
 
-画图理解这些求和：空心圆是状态，实心点是动作。$v_\pi(s)$ 的图从 $s$ 出发，先按 $\pi$ 分叉到各动作，再按 $p$ 分叉到各 $s'$；每一层分叉对应方程里的一个求和，叶子上的 $v_\pi(s')$ 乘 $\gamma$ 再加奖励，一路"备份"回根。画得出 backup diagram，方程就写得出；后面每一个新算法，第一件事都是画它的 backup diagram。
+画图理解这些求和：空心圆是状态，实心点是动作。 $v_\pi(s)$ 的图从 $s$ 出发，先按 $\pi$ 分叉到各动作，再按 $p$ 分叉到各 $s'$；每一层分叉对应方程里的一个求和，叶子上的 $v_\pi(s')$ 乘 $\gamma$ 再加奖励，一路"备份"回根。画得出 backup diagram，方程就写得出；后面每一个新算法，第一件事都是画它的 backup diagram。
 
 ---
 
@@ -245,10 +246,10 @@ $$
 
 ### 3.1 什么叫"最优"
 
-策略 $\pi^*$ 是最优的，当且仅当对**所有**状态和**所有**策略
+策略 $\pi^\ast$ 是最优的，当且仅当对**所有**状态和**所有**策略
 
 $$
-v_{\pi^*}(s) \ge v_\pi(s), \quad \forall s \in \mathcal{S},\ \forall \pi
+v_{\pi^\ast}(s) \ge v_\pi(s), \quad \forall s \in \mathcal{S},\ \forall \pi
 $$
 
 这个定义很强：要求在每个状态上都不差，而不是平均起来不差。所以三个问题不显然：最优策略存在吗？唯一吗？是确定性的还是随机的？Bellman 最优方程一次回答全部三个。
@@ -258,7 +259,7 @@ $$
 逐状态形式：
 
 $$
-\boxed{\, v(s) = \max_{\pi} \sum_a \pi(a \mid s) \Big[ \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v(s') \Big] = \max_\pi \sum_a \pi(a \mid s)\, q(s, a) \,}
+\boxed{ v(s) = \max_{\pi} \sum_a \pi(a \mid s) \Big[ \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v(s') \Big] = \max_\pi \sum_a \pi(a \mid s) q(s, a) }
 $$
 
 矩阵形式：
@@ -267,76 +268,70 @@ $$
 v = \max_\pi \left( r_\pi + \gamma P_\pi v \right)
 $$
 
-和 Bellman 方程的区别：$\pi$ 不再是给定的，而是被最大化的变量；方程里有两个未知量 $v$ 和 $\pi$。
+和 Bellman 方程的区别： $\pi$ 不再是给定的，而是被最大化的变量；方程里有两个未知量 $v$ 和 $\pi$。
 
-**怎么处理右边的最大化**：先假装 $v$ 已知，则 $q(s, a)$ 已知，而 $\sum_a \pi(a \mid s)\, q(s, a)$ 是一组数 $q(s, \cdot)$ 的凸组合。凸组合的最大值在把全部权重压到最大那个元素上时取到：
+**怎么处理右边的最大化**：先假装 $v$ 已知，则 $q(s, a)$ 已知，而 $\sum_a \pi(a \mid s) q(s, a)$ 是一组数 $q(s, \cdot)$ 的凸组合。凸组合的最大值在把全部权重压到最大那个元素上时取到：
 
 $$
-\pi(a \mid s) = \begin{cases} 1 & a = a^*(s) = \arg\max_a q(s, a) \\ 0 & \text{其他} \end{cases}
+\pi(a \mid s) = \begin{cases} 1 & a = a^\ast(s) = \arg\max_a q(s, a) \cr 0 & \text{其他} \end{cases}
 \qquad \Rightarrow \qquad
-\max_\pi \sum_a \pi(a \mid s)\, q(s, a) = \max_a q(s, a)
+\max_\pi \sum_a \pi(a \mid s) q(s, a) = \max_a q(s, a)
 $$
 
 于是 BOE 变成只含 $v$ 的方程：
 
 $$
-v(s) = \max_a \Big[ \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v(s') \Big]
+v(s) = \max_a \Big[ \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v(s') \Big]
 $$
 
 把右边记为算子 $f(v) = \max_\pi (r_\pi + \gamma P_\pi v)$，BOE 就是不动点方程 $v = f(v)$。这一步把"同时求 $v$ 和 $\pi$"的问题拆成了"先求 $v$，再贪心得 $\pi$"。
 
 ### 3.3 压缩映射定理：BOE 的解存在且唯一
 
-**定义**：$f$ 是压缩映射 (contraction mapping)，若存在 $\gamma \in (0, 1)$ 使 $\|f(x_1) - f(x_2)\| \le \gamma \|x_1 - x_2\|$ 对所有 $x_1, x_2$ 成立。直观地说，$f$ 把任何两点拉近至少 $\gamma$ 倍。
+**定义**： $f$ 是压缩映射 (contraction mapping)，若存在 $\gamma \in (0, 1)$ 使 $\Vert f(x_1) - f(x_2)\Vert \le \gamma \Vert x_1 - x_2\Vert$ 对所有 $x_1, x_2$ 成立。直观地说， $f$ 把任何两点拉近至少 $\gamma$ 倍。
 
 **定理**：压缩映射 $f$ 满足
-1. 存在唯一不动点 $x^*$，$f(x^*) = x^*$
-2. 从任意 $x_0$ 出发，$x_{k+1} = f(x_k)$ 收敛到 $x^*$
-3. 收敛是指数速度的：$\|x_k - x^*\| \le \frac{\gamma^k}{1 - \gamma} \|x_1 - x_0\|$
+1. 存在唯一不动点 $x^\ast$， $f(x^\ast) = x^\ast$
+2. 从任意 $x_0$ 出发， $x_{k+1} = f(x_k)$ 收敛到 $x^\ast$
+3. 收敛是指数速度的： $\Vert x_k - x^\ast\Vert \le \frac{\gamma^k}{1 - \gamma} \Vert x_1 - x_0\Vert$
 
-**BOE 的算子是 $\gamma$-压缩**：$\|f(v_1) - f(v_2)\|_\infty \le \gamma \|v_1 - v_2\|_\infty$。证明要点：设 $\pi_1^*$、$\pi_2^*$ 分别是 $v_1$、$v_2$ 下的贪心策略，则
+**BOE 的算子是 $\gamma$-压缩**： $\Vert f(v_1) - f(v_2)\Vert_\infty \le \gamma \Vert v_1 - v_2\Vert_\infty$。证明要点：设 $\pi_1^\ast$、 $\pi_2^\ast$ 分别是 $v_1$、 $v_2$ 下的贪心策略，则
 
 $$
-f(v_1) - f(v_2) = (r_{\pi_1^*} + \gamma P_{\pi_1^*} v_1) - (r_{\pi_2^*} + \gamma P_{\pi_2^*} v_2) \le (r_{\pi_1^*} + \gamma P_{\pi_1^*} v_1) - (r_{\pi_1^*} + \gamma P_{\pi_1^*} v_2) = \gamma P_{\pi_1^*}(v_1 - v_2)
+f(v_1) - f(v_2) = (r_{\pi_1^\ast} + \gamma P_{\pi_1^\ast} v_1) - (r_{\pi_2^\ast} + \gamma P_{\pi_2^\ast} v_2) \le (r_{\pi_1^\ast} + \gamma P_{\pi_1^\ast} v_1) - (r_{\pi_1^\ast} + \gamma P_{\pi_1^\ast} v_2) = \gamma P_{\pi_1^\ast}(v_1 - v_2)
 $$
 
-中间的不等号是因为 $\pi_2^*$ 对 $v_2$ 是最优的，换成 $\pi_1^*$ 只会更小。对称地 $f(v_2) - f(v_1) \le \gamma P_{\pi_2^*}(v_2 - v_1)$。两边取无穷范数，用随机矩阵不放大无穷范数的性质收尾。
+中间的不等号是因为 $\pi_2^\ast$ 对 $v_2$ 是最优的，换成 $\pi_1^\ast$ 只会更小。对称地 $f(v_2) - f(v_1) \le \gamma P_{\pi_2^\ast}(v_2 - v_1)$。两边取无穷范数，用随机矩阵不放大无穷范数的性质收尾。
 
 **推论**：
-- BOE 有唯一解 $v^*$
-- 迭代 $v_{k+1} = f(v_k)$ 从任意初值收敛到 $v^*$，速率 $\gamma^k$。这就是 $\gamma < 1$ 的数学意义：$\gamma$ 越小收敛越快，但目光越短
-- 解出 $v^*$ 后，$\pi^*(s) = \arg\max_a q^*(s, a)$，其中 $q^*(s, a) = \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v^*(s')$
+- BOE 有唯一解 $v^\ast$
+- 迭代 $v_{k+1} = f(v_k)$ 从任意初值收敛到 $v^\ast$，速率 $\gamma^k$。这就是 $\gamma < 1$ 的数学意义： $\gamma$ 越小收敛越快，但目光越短
+- 解出 $v^\ast$ 后， $\pi^\ast(s) = \arg\max_a q^\ast(s, a)$，其中 $q^\ast(s, a) = \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v^\ast(s')$
 
 ### 3.4 BOE 的解就是最优策略
 
 到这里只知道 BOE 有唯一解，还没说这个解和 3.1 的"最优"有什么关系。
 
-**定理**：$v^*$ 是最优状态价值，$\pi^*$（对 $v^*$ 贪心）是最优策略。即对任意 $\pi$，$v^* = v_{\pi^*} \ge v_\pi$。
+**定理**： $v^\ast$ 是最优状态价值， $\pi^\ast$（对 $v^\ast$ 贪心）是最优策略。即对任意 $\pi$， $v^\ast = v_{\pi^\ast} \ge v_\pi$。
 
-证明要点：第一步，$v^* = f(v^*) = r_{\pi^*} + \gamma P_{\pi^*} v^*$，这正是 $\pi^*$ 的 Bellman 方程，所以 $v^* = v_{\pi^*}$。第二步，对任意 $\pi$，由 $\max$ 的定义 $v^* \ge r_\pi + \gamma P_\pi v^*$，而 $v_\pi = r_\pi + \gamma P_\pi v_\pi$，相减得
+证明要点：第一步， $v^\ast = f(v^\ast) = r_{\pi^\ast} + \gamma P_{\pi^\ast} v^\ast$，这正是 $\pi^\ast$ 的 Bellman 方程，所以 $v^\ast = v_{\pi^\ast}$。第二步，对任意 $\pi$，由 $\max$ 的定义 $v^\ast \ge r_\pi + \gamma P_\pi v^\ast$，而 $v_\pi = r_\pi + \gamma P_\pi v_\pi$，相减得
 
 $$
-v^* - v_\pi \ge \gamma P_\pi (v^* - v_\pi) \ge \gamma^2 P_\pi^2 (v^* - v_\pi) \ge \cdots \ge \lim_{n \to \infty} \gamma^n P_\pi^n (v^* - v_\pi) = 0
+v^\ast - v_\pi \ge \gamma P_\pi (v^\ast - v_\pi) \ge \gamma^2 P_\pi^2 (v^\ast - v_\pi) \ge \cdots \ge \lim_{n \to \infty} \gamma^n P_\pi^n (v^\ast - v_\pi) = 0
 $$
 
 这一个定理回答了 3.1 的三个问题：
 - **存在**：最优策略存在
-- **唯一性**：最优状态价值 $v^*$ 唯一；最优策略不一定唯一（多个动作的 $q^*$ 相等时可以任选，也可以随机混合），但贪心一定给出一个
+- **唯一性**：最优状态价值 $v^\ast$ 唯一；最优策略不一定唯一（多个动作的 $q^\ast$ 相等时可以任选，也可以随机混合），但贪心一定给出一个
 - **确定性**：总存在确定性的最优策略，所以不必在随机策略里找
 
 ### 3.5 什么决定了最优策略
 
 由 BOE 可见，最优策略只由三样东西决定：奖励 $r$、折扣 $\gamma$、模型 $p(s' \mid s, a)$。在一个有禁区的 grid world 上做三组思想实验（也是本单元实验的一部分）：
 
-1. **改 $\gamma$**。$\gamma$ 大时绕开禁区走；$\gamma$ 小时宁愿穿禁区吃一次惩罚也要早到目标，因为远处的目标奖励被折掉太多；$\gamma = 0$ 时只看眼前奖励，根本不往目标走。
+1. **改 $\gamma$**。 $\gamma$ 大时绕开禁区走； $\gamma$ 小时宁愿穿禁区吃一次惩罚也要早到目标，因为远处的目标奖励被折掉太多； $\gamma = 0$ 时只看眼前奖励，根本不往目标走。
 2. **改禁区惩罚**。惩罚从轻到重，策略从"穿过去"变成"绕开"。
-3. **奖励的仿射变换不改变最优策略**。令 $r \to \alpha r + \beta$（$\alpha > 0$），把它代入 BOE 可得
-
-   $$
-   v^* \to \alpha v^* + \frac{\beta}{1 - \gamma}
-   $$
-
-   每个状态的价值被同样地缩放和平移，$\arg\max$ 不变。推论：**奖励的绝对数值没有意义，只有相对大小有意义**。"每步 $-1$、目标 $0$"和"每步 $0$、目标 $+1$"可能给出同样的策略。
+3. **奖励的仿射变换不改变最优策略**。令 $r \to \alpha r + \beta$($\alpha > 0$)，把它代入 BOE 可得 $v^\ast \to \alpha v^\ast + \beta / (1 - \gamma)$：每个状态的价值被同样地缩放和平移， $\arg\max$ 不变。推论：**奖励的绝对数值没有意义，只有相对大小有意义**。"每步 $-1$、目标 $0$"和"每步 $0$、目标 $+1$"可能给出同样的策略。
 
 **不需要额外惩罚绕路**。一个常见直觉是"要让智能体走最短路，得给每步负奖励"。其实即使每步奖励为 0，只要 $\gamma < 1$，绕路会让目标奖励多乘几个 $\gamma$，价值自然变低，最优策略自己就是最短路。每步负奖励也行，但要知道两者谁在起作用。
 
@@ -353,7 +348,7 @@ $$
 **策略更新** (policy update)：对当前 $v_k$ 取贪心
 
 $$
-q_k(s, a) = \sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v_k(s'), \qquad
+q_k(s, a) = \sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v_k(s'), \qquad
 \pi_{k+1}(a \mid s) = \mathbb{1}\left[ a = \arg\max_a q_k(s, a) \right]
 $$
 
@@ -363,9 +358,9 @@ $$
 v_{k+1}(s) = \max_a q_k(s, a) \quad\Big(\text{即 } v_{k+1} = r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_k\Big)
 $$
 
-停止条件：$\|v_{k+1} - v_k\|_\infty < \epsilon$。
+停止条件： $\Vert v_{k+1} - v_k\Vert_\infty < \epsilon$。
 
-**容易弄错的一点**：$v_k$ 不是任何策略的状态价值，只是一串逼近 $v^*$ 的中间量。它不满足 $v_k = r_{\pi_k} + \gamma P_{\pi_k} v_k$。只有收敛后 $v^* = v_{\pi^*}$。
+**容易弄错的一点**： $v_k$ 不是任何策略的状态价值，只是一串逼近 $v^\ast$ 的中间量。它不满足 $v_k = r_{\pi_k} + \gamma P_{\pi_k} v_k$。只有收敛后 $v^\ast = v_{\pi^\ast}$。
 
 ### 4.2 策略迭代 (Policy Iteration)
 
@@ -387,13 +382,13 @@ $$
 \pi_{k+1}(a \mid s) = \mathbb{1}\left[ a = \arg\max_a q_{\pi_k}(s, a) \right]
 $$
 
-停止条件：$\pi_{k+1} = \pi_k$（策略不再变化）。
+停止条件： $\pi_{k+1} = \pi_k$（策略不再变化）。
 
 **三条性质**：
 
 1. **策略评估收敛**：就是 2.4 节的迭代解
-2. **策略单调改进**（policy improvement theorem）：$v_{\pi_{k+1}} \ge v_{\pi_k}$。证明：由贪心的定义，$r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_{\pi_k} \ge r_{\pi_k} + \gamma P_{\pi_k} v_{\pi_k} = v_{\pi_k}$；再用 $v_{\pi_{k+1}} = r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_{\pi_{k+1}}$ 相减，得 $v_{\pi_{k+1}} - v_{\pi_k} \ge \gamma P_{\pi_{k+1}} (v_{\pi_{k+1}} - v_{\pi_k})$，反复代入右边并取极限即得 $\ge 0$
-3. **收敛到最优**：$v_{\pi_0} \le v_{\pi_1} \le \cdots \le v^*$，单调有界必收敛；进一步可证 $v^* - v_{\pi_k} \le \gamma^k (v^* - v_{\pi_0})$，也是指数速度。另一个角度：有限 MDP 的确定性策略只有 $|\mathcal{A}|^{|\mathcal{S}|}$ 个，严格单调改进不可能无限进行
+2. **策略单调改进**（policy improvement theorem）： $v_{\pi_{k+1}} \ge v_{\pi_k}$。证明：由贪心的定义， $r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_{\pi_k} \ge r_{\pi_k} + \gamma P_{\pi_k} v_{\pi_k} = v_{\pi_k}$；再用 $v_{\pi_{k+1}} = r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_{\pi_{k+1}}$ 相减，得 $v_{\pi_{k+1}} - v_{\pi_k} \ge \gamma P_{\pi_{k+1}} (v_{\pi_{k+1}} - v_{\pi_k})$，反复代入右边并取极限即得 $\ge 0$
+3. **收敛到最优**： $v_{\pi_0} \le v_{\pi_1} \le \cdots \le v^\ast$，单调有界必收敛；进一步可证 $v^\ast - v_{\pi_k} \le \gamma^k (v^\ast - v_{\pi_0})$，也是指数速度。另一个角度：有限 MDP 的确定性策略只有 $|\mathcal{A}|^{|\mathcal{S}|}$ 个，严格单调改进不可能无限进行
 
 **一个观察**：靠近目标的状态先找到最优策略，然后最优性像波一样向外传播，因为靠近目标的状态价值先变准。做实验时把每一轮的策略图打出来就能看到。
 
@@ -414,18 +409,18 @@ $$
 - $j \to \infty$：策略迭代
 - $j$ 取几步到几十步：实践中最常用。前几步迭代带来的改进最大，后面边际收益递减
 
-收敛性：可以证明截断版本每一轮的价值夹在值迭代和策略迭代对应的价值之间，单调不减且收敛到 $v^*$。
+收敛性：可以证明截断版本每一轮的价值夹在值迭代和策略迭代对应的价值之间，单调不减且收敛到 $v^\ast$。
 
 ### 4.4 三者对比与广义策略迭代
 
 | | 策略迭代 | 截断策略迭代 | 值迭代 |
 | --- | --- | --- | --- |
-| 每轮评估代价 | 高：解方程组 $O(\vert \mathcal{S}\vert ^3)$ 或迭代到收敛 | 中：$j$ 次扫描 | 低：1 次扫描 |
+| 每轮评估代价 | 高：解方程组 $O(\vert \mathcal{S}\vert ^3)$ 或迭代到收敛 | 中： $j$ 次扫描 | 低：1 次扫描 |
 | 外层轮数 | 少 | 中 | 多 |
 | 中间的 $v$ 是某个策略的真实价值吗 | 是 | 否 | 否 |
 | 何时合适 | 状态少、想要精确价值 | 一般情况 | 状态多、动作少 |
 
-三者的共同骨架是**广义策略迭代** (Generalized Policy Iteration, GPI)：**评估**和**改进**两个过程以任意粒度交替。评估让 $v$ 贴近当前 $\pi$ 的真实价值，改进让 $\pi$ 对当前 $v$ 贪心，两者互相拉扯最终收敛到 $(v^*, \pi^*)$。
+三者的共同骨架是**广义策略迭代** (Generalized Policy Iteration, GPI)：**评估**和**改进**两个过程以任意粒度交替。评估让 $v$ 贴近当前 $\pi$ 的真实价值，改进让 $\pi$ 对当前 $v$ 贪心，两者互相拉扯最终收敛到 $(v^\ast, \pi^\ast)$。
 
 请记住 GPI 这个框架。后面几乎所有 RL 算法，MC 控制、Sarsa、Q-learning、Actor-Critic，都是它的实例，区别只在于评估那一步从"对着模型算期望"换成了"从采样估期望"，以及评估和改进交替得多细。
 
@@ -442,20 +437,20 @@ $$
 **复杂度**：每次完整扫描更新 $v$ 是 $O(|\mathcal{S}|^2 |\mathcal{A}|)$，更新 $q$ 是 $O(|\mathcal{S}|^2 |\mathcal{A}|^2)$。
 
 **两个硬伤**，分别由后续阶段解决：
-1. **要知道模型** $p(s' \mid s, a)$、$p(r \mid s, a)$。现实里拿不到。→ 阶段二（MC、TD）：用采样的经验代替期望
+1. **要知道模型** $p(s' \mid s, a)$、 $p(r \mid s, a)$。现实里拿不到。→ 阶段二（MC、TD）：用采样的经验代替期望
 2. **每轮扫描全部状态**。围棋约 $10^{170}$ 个状态，扫不动。→ 阶段三（函数近似）：用参数化函数代替表格
 
 ---
 
 ## 5. 旁支：K 臂老虎机
 
-一个没有状态（或者说只有一个状态）、每一步独立的 MDP：$K$ 个拉杆，每个有未知的奖励分布，目标是最大化累积奖励。它和 MDP 的结构无关，和"模型未知"有关，是**探索-利用矛盾**最干净的版本。
+一个没有状态（或者说只有一个状态）、每一步独立的 MDP： $K$ 个拉杆，每个有未知的奖励分布，目标是最大化累积奖励。它和 MDP 的结构无关，和"模型未知"有关，是**探索-利用矛盾**最干净的版本。
 
-- **动作价值估计**：$Q_t(a)$ 取该动作历次奖励的均值。增量形式 $Q_{n+1} = Q_n + \frac{1}{n}(R_n - Q_n)$。这是"**新估计 = 旧估计 + 步长 × (目标 − 旧估计)**"模式的第一次出现，后面 MC、TD、几乎所有 RL 更新都长这样
+- **动作价值估计**： $Q_t(a)$ 取该动作历次奖励的均值。增量形式 $Q_{n+1} = Q_n + \frac{1}{n}(R_n - Q_n)$。这是"**新估计 = 旧估计 + 步长 × (目标 − 旧估计)**"模式的第一次出现，后面 MC、TD、几乎所有 RL 更新都长这样
 - **greedy**：永远拉当前 $Q$ 最大的，容易锁死在次优拉杆
-- **$\epsilon$-greedy**：以 $\epsilon$ 概率随机拉，$1 - \epsilon$ 贪心
-- **softmax / Boltzmann**：$\pi(a) \propto \exp(Q(a) / \tau)$，温度 $\tau$ 控制随机程度
-- **UCB**：$a = \arg\max_a \big[ Q(a) + c \sqrt{\ln t / N(a)} \big]$，对拉得少的拉杆加探索奖励
+- **$\epsilon$-greedy**：以 $\epsilon$ 概率随机拉， $1 - \epsilon$ 贪心
+- **softmax / Boltzmann**： $\pi(a) \propto \exp(Q(a) / \tau)$，温度 $\tau$ 控制随机程度
+- **UCB**： $a = \arg\max_a \big[ Q(a) + c \sqrt{\ln t / N(a)} \big]$，对拉得少的拉杆加探索奖励
 
 本讲模型已知，不需要探索；这些方法在阶段二正式登场。现在只要知道它们的名字和动机。
 
@@ -463,7 +458,7 @@ $$
 
 ## 6. 实验与观察
 
-本单元的代码 `gridworld.py` 实现了一个 4×4 的 grid world（一个目标格 `G`、两个陷阱格 `X`，进入即终止；每步 $-1$，目标 $+10$，陷阱 $-10$，$\gamma = 0.9$，可选打滑概率）和值迭代、策略迭代两种算法。运行结果：
+本单元的代码 `gridworld.py` 实现了一个 4×4 的 grid world（一个目标格 `G`、两个陷阱格 `X`，进入即终止；每步 $-1$，目标 $+10$，陷阱 $-10$， $\gamma = 0.9$，可选打滑概率）和值迭代、策略迭代两种算法。运行结果：
 
 **不打滑（slip = 0）**，值迭代 7 轮收敛，策略迭代 6 轮：
 
@@ -494,11 +489,11 @@ $$
 ### 练习
 
 1. 把 $\gamma$ 改成 0.5 和 0.99，价值表和策略怎么变？为什么？
-2. 把每步奖励改成 0 或 $-5$，策略有什么变化？提示：$-5$ 时看陷阱旁边的格子，并回想 3.5 节。
+2. 把每步奖励改成 0 或 $-5$，策略有什么变化？提示： $-5$ 时看陷阱旁边的格子，并回想 3.5 节。
 3. 不解方程组，改用迭代的方式做策略评估，验证结果一致。
 4. 推导：为什么 Bellman 最优算子是 $\gamma$-压缩映射？（3.3 节）
 5. 把环境改成 5×5 网格，禁区可以进入（扣分但不终止）、目标不是终止状态（到达后可以停留继续得分），看价值表和策略图怎么变。
-6. 实现截断策略迭代：策略评估只迭代 $j$ 步。$j = 1$ 和 $j \to \infty$ 分别对应什么算法？（4.3 节）
+6. 实现截断策略迭代：策略评估只迭代 $j$ 步。 $j = 1$ 和 $j \to \infty$ 分别对应什么算法？（4.3 节）
 
 ---
 
@@ -509,7 +504,7 @@ $$
 1. 回报和价值的区别是什么？什么情况下两者相等？
 2. 写出 Bellman 方程的逐状态形式和矩阵形式，说明每个符号的含义。它为什么是 $|\mathcal{S}|$ 个方程而不是一个？
 3. 为什么 $I - \gamma P_\pi$ 一定可逆？
-4. $q_\pi(s, a)$ 的表达式里为什么没有 $\pi$？$v_\pi(s)$ 的表达式里为什么有？
+4. $q_\pi(s, a)$ 的表达式里为什么没有 $\pi$？ $v_\pi(s)$ 的表达式里为什么有？
 5. BOE 右边有 $\max_\pi$，怎么把它变成只含 $v$ 的方程？用到了什么性质？
 6. 压缩映射定理的三个结论是什么？BOE 的算子为什么是 $\gamma$-压缩？
 7. 最优策略一定存在吗？一定唯一吗？一定是确定性的吗？各自依据什么？
@@ -523,8 +518,8 @@ $$
 
 - **"Bellman 方程是算法"**：不是。它是价值函数必须满足的性质。闭式解、迭代解、值迭代才是算法。
 - **"值迭代每一步的 $v_k$ 都对应一个策略的价值"**：不对，见 4.1。
-- **"要走最短路必须每步给负奖励"**：不必，$\gamma < 1$ 已经在惩罚绕路，见 3.5。
-- **"$\gamma$ 只是为了级数收敛的技术手段"**：它直接决定最优策略的目光长短，见 1.3 和 3.5。
+- **"要走最短路必须每步给负奖励"**：不必， $\gamma < 1$ 已经在惩罚绕路，见 3.5。
+- **"折扣因子 $\gamma$ 只是为了级数收敛的技术手段"**：它直接决定最优策略的目光长短，见 1.3 和 3.5。
 - **"最优策略唯一"**：最优价值唯一，最优策略可以不唯一。
 - **"随机策略可能比确定性策略更优"**：在模型已知的 MDP 里不会，总存在确定性最优策略。随机策略在后面有用，是因为要探索、要处理部分可观测、或者策略梯度需要可微，不是因为它更优。
 - **"策略迭代一定比值迭代快"**：看情况。策略迭代外层轮数少，但每轮评估贵；状态多时值迭代或截断版本更划算。
@@ -533,6 +528,6 @@ $$
 
 本讲的全部内容都假设 $p(s' \mid s, a)$ 和 $p(r \mid s, a)$ 已知。阶段二去掉这个假设：
 
-- **02 Monte Carlo**：用采样回报的均值估计 $q_\pi(s, a)$，代替 $\sum_r p(r \mid s, a)\, r + \gamma \sum_{s'} p(s' \mid s, a)\, v_\pi(s')$ 这个期望。策略改进那一步完全不变。于是最基本的 MC 控制就是"策略评估换成采样"的策略迭代
+- **02 Monte Carlo**：用采样回报的均值估计 $q_\pi(s, a)$，代替 $\sum_r p(r \mid s, a) r + \gamma \sum_{s'} p(s' \mid s, a) v_\pi(s')$ 这个期望。策略改进那一步完全不变。于是最基本的 MC 控制就是"策略评估换成采样"的策略迭代
 - **03 随机近似**：解释为什么"新估计 = 旧估计 + 步长 × (目标 − 旧估计)"这种增量更新能收敛到期望
 - **04 TD**：不等回合结束，用 $r + \gamma v(s')$ 这个带 bootstrapping 的目标每步更新。Sarsa 解的是 Bellman 方程，Q-learning 解的是 Bellman 最优方程，都是本讲两个方程的采样版
