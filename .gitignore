@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+
+# 参考书 PDF，不入库
+rl/Book-all-in-one.pdf

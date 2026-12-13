@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 00 | 全景与术语 | RL 在解决什么问题；一张术语表：model-based / model-free、value-based / policy-based、prediction / control、planning / learning、on / off-policy、online / offline、exploration / exploitation、全观测 / 部分观测；概率与线性代数的最低要求（期望、条件概率、矩阵的特征值与范数） | ⬜ |
 
-术语不单独写笔记，在后面各单元用到时解释。[01-mdp-and-dp/knowledge.md](01-mdp-and-dp/knowledge.md) 第 1.5 节有一张完整的术语表。
+术语不单独写笔记，在后面各单元用到时解释。[01-mdp-and-dp/knowledge.md](01-mdp-and-dp/knowledge.md) 第 1.10 节有一张完整的术语表。
 
 ### 阶段一 · 基础：模型已知
 
